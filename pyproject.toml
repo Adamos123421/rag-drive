@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-drive"
+version = "0.1.0"
+description = "Drop a PDF in a Google Drive folder, then ask questions about it (RAG: pgvector hybrid search + Claude with citations)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.50",
+    "tiktoken>=0.7",
+    "anthropic[vertex]>=1.0",
+    "google-api-python-client>=2.150",
+    "google-auth>=2.35",
+    "pypdf>=5.0",
+    "psycopg[binary,pool]>=3.2",
+    "pgvector>=0.3",
+    "numpy>=1.26",
+    "pydantic-settings>=2.4",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",  # file uploads in FastAPI
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.38", "requests>=2.32"]
+dev = ["pytest>=8", "fpdf2>=2.7"]
+# Local embeddings instead of OpenAI (pulls PyTorch, ~1-2 GB).
+local = ["sentence-transformers>=3.0"]
+
+[project.scripts]
+rag-drive-sync = "rag_drive.ingest:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
