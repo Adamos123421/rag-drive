@@ -40,6 +40,20 @@ docker compose up -d --build
 
 Open http://localhost:8501, upload a PDF or wait a minute for the Drive sync, and ask. With `SOURCE=local`, drop PDFs in `inbox/` instead of Drive. API docs: http://localhost:8000/docs
 
+## Put it online (HTTPS on your domain)
+
+On any Linux server with Docker (e.g. a Compute Engine `e2-medium`):
+
+1. Point a DNS **A record** (e.g. `rag.example.com`) to the server's IP, and reserve that IP so it doesn't change.
+2. Open ports 80 and 443 (`gcloud compute firewall-rules create allow-web --allow tcp:80,tcp:443 --target-tags rag-ui`).
+3. Add `DOMAIN=rag.example.com` to `.env`, then:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+   ```
+
+[Caddy](https://caddyserver.com/) gets and renews the Let's Encrypt certificate by itself. Only the page is published: the API and the database stay unreachable from outside once port 8501 is closed.
+
 ## Google Drive setup
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), pick your project and enable the **Google Drive API** (APIs & Services > Library).

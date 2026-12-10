@@ -1,0 +1,23 @@
+# Public deployment with HTTPS on your own domain:
+#   1. DNS: an A record for DOMAIN pointing to the server's IP
+#   2. DOMAIN=rag.example.com in .env, ports 80 and 443 open
+#   3. docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  caddy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. DOMAIN=rag.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - ui
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
